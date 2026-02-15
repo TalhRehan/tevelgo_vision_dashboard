@@ -1,0 +1,13 @@
+.card {
+      background: #fff; color: #000; border: 1px solid #e0e0e0;
+      border-radius: 1rem; box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+      margin-bottom: 1.5rem; padding: 2rem; width: 100%; box-sizing: border-box;
+    }
+.main h2, .main h5 {
+      color: #000; font-size: 1.4rem; font-weight: 700;
+      margin-bottom: 1rem; border-bottom: 1px solid #e0e0e0; padding-bottom: 0.5rem;
+    }
+
+.form-label { color: #000; font-weight: 500; }
+.form-control { background: #fff; color: #000; border: 1px solid #000; font-weight: 500; }
+.form-control:focus { background: #fff; border-color: #000; box-shadow: 0 0 8px #e0e0e0; color: #000; }

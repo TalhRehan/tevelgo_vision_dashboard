@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Tevelgo Vision Dashboard</title>
+    <!-- Icons & Bootstrap -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/body.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/sidebar.css') }}">
+</head>
+<body>
+<!-- Fixed top navbar -->
+<nav class="navbar navbar-expand-lg custom-navbar fixed-top position-relative">
+    <div class="container-fluid position-relative p-0">
+        <button id="sidebarToggle" aria-label="Toggle sidebar" aria-controls="mySidebar" aria-expanded="false">&#9776;
+        </button>
+        <div class="brand-center mx-auto">
+            <img src="{{ url_for('static', filename='images/tevelgo-visia-high-resolution-logo-transparent.png') }}"
+                 alt="Tevelgo Vision" loading="lazy">
+            <span class="visually-hidden">Tevelgo Vision Dashboard</span>
+        </div>
+    </div>
+</nav>
+
+<aside id="mySidebar" class="sidebar">
+  <nav>
+    <a class="api-box" href="#">
+      <i class="fa-solid fa-globe"></i>
+      API-S
+    </a>
+
+    <!-- ROOT DROPDOWN: Tevelgo Vision ID -->
+    <div class="dropdown-section">
+      <div class="dropdown-header">
+        <div class="dropdown-title">
+          <i class="fa-solid fa-book"></i>
+          Tevelgo Vision ID
+        </div>
+        <i class="fas fa-chevron-right dropdown-arrow"></i>
+      </div>
+
+      <div class="dropdown-content" id="vision-root">
+        <!-- Internal (sub-dropdown) -->
+        <div class="dropdown-section sub">
+          <div class="dropdown-header" data-target="internal-dropdown">
+            <div class="dropdown-title">
+              <i class="fa-regular fa-user"></i>
+              Internal
+            </div>
+            <i class="fas fa-chevron-right dropdown-arrow"></i>
+          </div>
+          <div class="dropdown-content" id="internal-dropdown">
+            <ul class="nav flex-column">
+              <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('view_vehicles') }}">Vehicles</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('view_pedestrians') }}">Stakeholders</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- External (sub-dropdown) -->
+        <div class="dropdown-section sub">
+          <div class="dropdown-header" data-target="external-dropdown">
+            <div class="dropdown-title">
+              <i class="fa-solid fa-bus"></i>
+              External
+            </div>
+            <i class="fas fa-chevron-right dropdown-arrow"></i>
+          </div>
+          <div class="dropdown-content" id="external-dropdown">
+            <ul class="nav flex-column">
+              <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('view_vehicles') }}">Vehicles</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Add (sub-dropdown) -->
+        <div class="dropdown-section sub">
+          <div class="dropdown-header" data-target="add-dropdown">
+            <div class="dropdown-title">
+              <i class="fa-regular fa-plus"></i>
+              Add
+            </div>
+            <i class="fas fa-chevron-right dropdown-arrow"></i>
+          </div>
+          <div class="dropdown-content" id="add-dropdown">
+            <ul class="nav flex-column">
+              <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('add_vehicle_page') }}">Internal Vehicle</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('add_pedestrian_page') }}">Internal Stakeholder</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Activity (sub-dropdown) -->
+        <div class="dropdown-section sub">
+          <div class="dropdown-header" data-target="activity-dropdown">
+            <div class="dropdown-title">
+              <i class="fa-regular fa-compass"></i>
+              Activity
+            </div>
+            <i class="fas fa-chevron-right dropdown-arrow"></i>
+          </div>
+          <div class="dropdown-content" id="activity-dropdown">
+            <ul class="nav flex-column">
+              <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('VehicleLogs') }}">Vehicle</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('pedestrainLogs') }}">Stakeholder</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- /ROOT DROPDOWN -->
+  </nav>
+</aside>
+
+
+
+<!-- Main content area -->
+<main id="main" class="main">
+    <h1 class="mb-4 fw-bold">Access Control Hub</h1>
+
+    <div class="card p-3 mt-4">
+        <h5 class="card-title">Authorization Summary</h5>
+        <div style="position: relative; min-height: 260px;">
+            <canvas id="summaryChart"></canvas>
+        </div>
+    </div>
+</main>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+<!-- Reusable sidebar controller (keep this) -->
+<script src="{{ url_for('static', filename='js/sidebar.js') }}" defer></script>
+
+<!-- Only Chart.js init remains -->
+<script defer>
+    window.addEventListener("DOMContentLoaded", function () {
+      const canvas = document.getElementById("summaryChart");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: [
+            "Vehicle Success",
+            "Vehicle Fail",
+            "Vehicle Mismatch",
+            "Pedestrian Success",
+            "Pedestrian Fail"
+          ],
+          datasets: [
+            {
+              label: "Attempts",
+              data: [
+                {{ vehicle_stats.success or 0 }},
+                {{ vehicle_stats.failed or 0 }},
+                {{ vehicle_stats.mismatch or 0 }},
+                {{ pedestrian_stats.success or 0 }},
+                {{ pedestrian_stats.failed or 0 }}
+              ],
+              backgroundColor: [
+                "#00B894",
+                "#FF4D4D",
+                "#FFD166",
+                "#00BFFF",
+                "#FF4D4D"
+              ],
+              borderWidth: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    });
+</script>
+</body>
+</html>
